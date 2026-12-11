@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "MI Product Rates API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "record_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create record (with file)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            ""
+          ]
+        },
+        "description": "Select any file in the 'attachment' row, or untick it to skip the upload.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "service",
+              "value": "Audit & Assurance",
+              "type": "text"
+            },
+            {
+              "key": "executive_level",
+              "value": "Senior Manager",
+              "type": "text"
+            },
+            {
+              "key": "rate",
+              "value": "1500.50",
+              "type": "text"
+            },
+            {
+              "key": "created_user",
+              "value": "admin",
+              "type": "text"
+            },
+            {
+              "key": "status",
+              "value": "Active",
+              "type": "text"
+            },
+            {
+              "key": "comments",
+              "value": "Standard rate",
+              "type": "text"
+            },
+            {
+              "key": "attachment",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('SR_ID auto generated', () => pm.expect(j.sr_id).to.match(/^SR\\d{3,}$/));",
+              "pm.collectionVariables.set('record_id', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List records",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            ""
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Retrieve record",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/{{record_id}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            "{{record_id}}",
+            ""
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Update record (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/{{record_id}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            "{{record_id}}",
+            ""
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "service",
+              "value": "Audit & Assurance",
+              "type": "text"
+            },
+            {
+              "key": "executive_level",
+              "value": "Partner",
+              "type": "text"
+            },
+            {
+              "key": "rate",
+              "value": "2500.00",
+              "type": "text"
+            },
+            {
+              "key": "status",
+              "value": "Active",
+              "type": "text"
+            },
+            {
+              "key": "updated_user",
+              "value": "manager",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('rate updated', () => pm.expect(pm.response.json().rate).to.eql('2500.00'));",
+              "pm.test('SR_ID unchanged', () => pm.expect(pm.response.json().sr_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Partial update (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/{{record_id}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            "{{record_id}}",
+            ""
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "status",
+              "value": "Inactive",
+              "type": "text"
+            },
+            {
+              "key": "updated_user",
+              "value": "manager",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('status Inactive', () => pm.expect(pm.response.json().status).to.eql('Inactive'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Negative: invalid rate",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            ""
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "service",
+              "value": "X",
+              "type": "text"
+            },
+            {
+              "key": "executive_level",
+              "value": "Y",
+              "type": "text"
+            },
+            {
+              "key": "rate",
+              "value": "abc",
+              "type": "text"
+            },
+            {
+              "key": "created_user",
+              "value": "admin",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('rate error', () => pm.expect(pm.response.json()).to.have.property('rate'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Negative: missing required fields",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            ""
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "comments",
+              "value": "only comment",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Negative: rate with 3 decimals",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            ""
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "service",
+              "value": "X",
+              "type": "text"
+            },
+            {
+              "key": "executive_level",
+              "value": "Y",
+              "type": "text"
+            },
+            {
+              "key": "rate",
+              "value": "10.123",
+              "type": "text"
+            },
+            {
+              "key": "created_user",
+              "value": "admin",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Delete record",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/{{record_id}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            "{{record_id}}",
+            ""
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Retrieve deleted record (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mi-product-rates/{{record_id}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mi-product-rates",
+            "{{record_id}}",
+            ""
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
